@@ -47,7 +47,7 @@ S3 버킷 ← docs/, artifacts/, agentcore-sessions/ (S3 Files 동기화)
 project_name = "langgraph-ecs-project"   # 프로젝트 이름 (최소 3자)
 region = "us-west-2"
 git_name = "langgraph-ecs-project"
-AGENTCORE_GATEWAY_REGION = "us-east-1"
+AGENTCORE_GATEWAY_REGION = "us-west-2"
 AGENTCORE_WEBSEARCH_GATEWAY_NAME = "gateway-websearch"
 
 # 자동 생성
