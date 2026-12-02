@@ -48,7 +48,7 @@ project_name = "langgraph-ecs-project"   # 프로젝트 이름 (최소 3자)
 region = "us-west-2"
 git_name = "langgraph-ecs-project"
 AGENTCORE_GATEWAY_REGION = "us-west-2"
-AGENTCORE_WEBSEARCH_GATEWAY_NAME = "gateway-websearch"
+AGENTCORE_WEBSEARCH_GATEWAY_NAME = "managed-agent"
 
 # 자동 생성
 account_id = sts_client.get_caller_identity()["Account"]
@@ -88,7 +88,7 @@ custom_header_value = f"{project_name}_12dab15e4s31"
 | `role-ecs-task-for-{project_name}-{region}` | ECS 태스크 역할 (Bedrock, S3, OpenSearch, S3 Files mount 등) |
 | `role-ecs-execution-for-{project_name}-{region}` | ECS 실행 역할 (ECR pull, CloudWatch Logs) |
 | `role-agentcore-memory-for-{project_name}-{region}` | AgentCore Memory |
-| `role-agentcore-gateway-websearch-for-{project_name}` | AgentCore Web Search Gateway (`us-east-1`) |
+| `role-agentcore-managed-agent-for-{project_name}` | AgentCore Web Search Gateway (`us-east-1`) |
 | `role-s3files-sync-for-{project_name}` | S3 Files ↔ S3 버킷 동기화 (EFS trust) |
 | `role-lambda-rag-for-{project_name}-{region}` | Lambda RAG (헬퍼, 필요 시) |
 | `role-ec2-for-{project_name}-{region}` | 레거시 EC2용 (현재 main 배포 경로에서는 미사용) |
@@ -103,7 +103,7 @@ ECS task role 인라인 정책 예: Knowledge Base, S3, OpenSearch, Bedrock, **`
 ### 4. AgentCore Web Search Gateway
 
 - 리전: `us-east-1` (`bedrock-agentcore-control`)
-- Gateway 이름: `gateway-websearch`
+- Gateway 이름: `managed-agent`
 - `application/config.json`에 gateway ID·URL·role ARN 저장
 
 ### 5. OpenSearch Serverless
