@@ -93,7 +93,6 @@ def _ensure_cli_scripts_on_path() -> None:
     os.environ["PATH"] = os.pathsep.join(parts)
 
 
-
 def _ensure_user_site_on_sys_path() -> None:
     """Expose pip --user site-packages to this process (and PYTHONPATH for children).
 
@@ -1366,12 +1365,6 @@ def build_system_prompt(custom_prompt: Optional[str] = None, plugin_name: Option
 #  LangGraph Nodes
 # ═══════════════════════════════════════════════════════════════════
 
-    human_indices = [i for i, msg in enumerate(messages) if isinstance(msg, HumanMessage)]
-    if len(human_indices) <= max_turns:
-        return messages
-
-    return messages[human_indices[-max_turns]:]
-
 
 async def call_model(state: State, config):
     conversation_summary = state.get("conversation_summary") or ""
@@ -1967,7 +1960,6 @@ def _format_references_markdown(references: list) -> str:
                 else f"{i}. {title}{page_suffix}"
             )
     return "\n".join(lines) + "\n"
-
 
 
     if references:
