@@ -18,7 +18,7 @@ import agentcore_memory
 import utils
 
 from datetime import datetime, timezone
-from typing import Dict, Optional
+from typing import Dict, List, Optional
 
 logging.basicConfig(
     level=logging.INFO,  # Default to INFO level
@@ -181,6 +181,37 @@ def delete_memory_record(
         memoryRecordId=memory_record_id,
     )
 
+def _looks_like_json(text: str) -> bool:
+    stripped = text.lstrip()
+    return bool(stripped) and stripped[0] in "{["
+
+
+def _extract_contents_from_response(response: Dict) -> List:
+    contents = []
+    if not isinstance(response, dict):
+        return contents
+
+    summaries = response.get("memoryRecordSummaries") or []
+    for memory_record_summary in summaries:
+        try:
+            text = memory_record_summary["content"]["text"]
+        except (KeyError, TypeError):
+            continue
+        if not isinstance(text, str) or not text.strip():
+            continue
+
+        if _looks_like_json(text):
+            try:
+                content = json.loads(text)
+                logger.info(f"content: {content}")
+                contents.append(content)
+                continue
+            except json.JSONDecodeError as e:
+                logger.warning(f"Failed to parse memory record content as JSON: {e}")
+
+        contents.append(text)
+    return contents
+
 def agent_core_memory(
     action: str,
     content: Optional[str] = None,
@@ -279,13 +310,7 @@ def agent_core_memory(
                     if "nextToken" in response:
                         relevant_data["nextToken"] = response["nextToken"]
                     logger.info(f"relevant_data: {relevant_data}")
-                    
-                    # extract content from memoryRecordSummaries
-                    for memory_record_summary in relevant_data["memoryRecordSummaries"]:
-                        json_content = memory_record_summary["content"]["text"]
-                        content = json.loads(json_content)
-                        logger.info(f"content: {content}")
-                        contents.append(content)
+                    contents = _extract_contents_from_response(response)
 
                 return {
                     "text": contents
